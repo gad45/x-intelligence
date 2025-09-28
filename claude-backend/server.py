@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import json
+import os
 import asyncio
 from aiohttp import web, ClientSession
 import aiohttp_cors
@@ -10,16 +11,12 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Initialize Claude SDK
-claude = claude_code_sdk.Client()
+# Claude SDK is used directly via its module functions
 
 async def fetch_posts_from_apify():
     """Fetch posts from Apify dataset - last run only, no new scrapes"""
-    url = "https://api.apify.com/v2/acts/apidojo~twitter-scraper-lite/runs/last/dataset/items"
-    # TODO: Set APIFY_TOKEN environment variable
-    import os
-    token = os.environ.get('APIFY_TOKEN', 'YOUR_APIFY_TOKEN_HERE')
-    params = {"token": token}
+    url = "https://api.apify.com/v2/actor-tasks/gorogreg~twitter-scrap-ai/runs/last/dataset/items"
+    params = {"token": os.getenv('APIFY_TOKEN', '')}
     
     async with ClientSession() as session:
         try:
@@ -85,12 +82,20 @@ For each relevant post, return a JSON response with this EXACT structure:
 Only include posts scoring 3+ importance. Sort by importance descending."""
 
     try:
-        # Use Claude Code SDK
-        response = await asyncio.to_thread(
-            claude.query,
-            prompt,
-            model="claude-3-haiku-20240307"  # Using fast model for filtering
-        )
+        # Use Claude Code SDK - collect all response messages
+        messages = []
+        async for message in claude_code_sdk.query(prompt=prompt):
+            logger.info(f"Message type: {type(message)}")
+            if hasattr(message, 'content'):
+                # Extract text content from message
+                for block in message.content:
+                    if hasattr(block, 'text'):
+                        messages.append(block.text)
+                        logger.info(f"Added text: {block.text[:100]}...")
+        
+        # Combine all messages into response
+        response = ' '.join(messages)
+        logger.info(f"Full Claude response: {response[:500]}...")
         
         # Parse Claude's response
         try:
