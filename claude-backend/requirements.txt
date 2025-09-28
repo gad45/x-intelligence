@@ -1,0 +1,4 @@
+aiohttp==3.9.5
+aiohttp-cors==0.7.0
+claude-code-sdk==0.1.0
+python-dotenv==1.0.0
