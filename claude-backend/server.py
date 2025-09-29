@@ -7,16 +7,34 @@ from aiohttp import web, ClientSession
 import aiohttp_cors
 import claude_code_sdk
 import logging
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Claude SDK is used directly via its module functions
 
-async def fetch_posts_from_apify():
+async def fetch_posts_from_apify(dataset_type='ai'):
     """Fetch posts from Apify dataset - last run only, no new scrapes"""
-    url = "https://api.apify.com/v2/actor-tasks/gorogreg~twitter-scrap-ai/runs/last/dataset/items"
-    params = {"token": os.getenv('APIFY_TOKEN', '')}
+    # Get token from environment variable
+    token = os.getenv('APIFY_TOKEN', '')
+    
+    # Different datasets for different content types
+    if dataset_type == 'ecommerce':
+        url = "https://api.apify.com/v2/actor-tasks/gorogreg~ecommerce-scrape/runs/last/dataset/items"
+    elif dataset_type == 'trading':
+        url = "https://api.apify.com/v2/actor-tasks/gorogreg~trading-scrape/runs/last/dataset/items"
+    elif dataset_type == 'investing':
+        url = "https://api.apify.com/v2/actor-tasks/gorogreg~investing-scrape/runs/last/dataset/items"
+    elif dataset_type == 'appbuilding':
+        url = "https://api.apify.com/v2/actor-tasks/gorogreg~appbuilding-scrape/runs/last/dataset/items"
+    else:  # default to AI
+        url = "https://api.apify.com/v2/actor-tasks/gorogreg~twitter-scrap-ai/runs/last/dataset/items"
+    
+    params = {"token": token}
     
     async with ClientSession() as session:
         try:
@@ -83,8 +101,11 @@ Only include posts scoring 3+ importance. Sort by importance descending."""
 
     try:
         # Use Claude Code SDK - collect all response messages
+        from claude_code_sdk import ClaudeCodeOptions
+        options = ClaudeCodeOptions(model="claude-sonnet-4-5-20250929")
+
         messages = []
-        async for message in claude_code_sdk.query(prompt=prompt):
+        async for message in claude_code_sdk.query(prompt=prompt, options=options):
             logger.info(f"Message type: {type(message)}")
             if hasattr(message, 'content'):
                 # Extract text content from message
@@ -134,7 +155,8 @@ Only include posts scoring 3+ importance. Sort by importance descending."""
 # API Routes
 async def get_posts(request):
     """Fetch posts from Apify"""
-    posts = await fetch_posts_from_apify()
+    dataset_type = request.query.get('type', 'ai')
+    posts = await fetch_posts_from_apify(dataset_type)
     return web.json_response(posts)
 
 async def filter_posts(request):

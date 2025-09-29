@@ -2,6 +2,7 @@
 .app {
   display: grid;
   grid-template-columns: 1fr 1fr 1.2fr 1fr;
+  grid-template-rows: 1fr auto;
   height: 100vh;
   background: #0a0a0a;
   color: #e0e0e0;
@@ -449,4 +450,49 @@ button.primary:hover:not(:disabled) {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #505050;
+}
+
+/* Tab Selector */
+.tab-selector {
+  grid-column: 1 / -1;
+  display: flex;
+  background: #0a0a0a;
+  border-top: 1px solid #2a2a2a;
+  padding: 0;
+}
+
+.tab-button {
+  flex: 1;
+  padding: 12px 10px;
+  background: #141414;
+  color: #a0a0a0;
+  border: none;
+  border-right: 1px solid #2a2a2a;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-button:last-child {
+  border-right: none;
+}
+
+.tab-button:hover {
+  background: #1a1a1a;
+  color: #e0e0e0;
+}
+
+.tab-button.active {
+  background: #1e40af;
+  color: white;
+  font-weight: 600;
+}
+
+.tab-button.active:hover {
+  background: #1d4ed8;
 }

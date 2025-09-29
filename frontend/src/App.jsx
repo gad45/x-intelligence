@@ -2,24 +2,149 @@ import React, { useState, useEffect, useMemo } from 'react'
 import './App.css'
 
 function App() {
-  const [posts, setPosts] = useState([])
-  const [selectedPosts, setSelectedPosts] = useState(new Set())
-  const [searchTerm, setSearchTerm] = useState('')
-  const [filterPrompt, setFilterPrompt] = useState('')
-  const [filteredPosts, setFilteredPosts] = useState([])
+  const [activeTab, setActiveTab] = useState('ai')
+  
+  // AI Tab State
+  const [aiPosts, setAiPosts] = useState([])
+  const [aiSelectedPosts, setAiSelectedPosts] = useState(new Set())
+  const [aiSearchTerm, setAiSearchTerm] = useState('')
+  const [aiFilterPrompt, setAiFilterPrompt] = useState('')
+  const [aiFilteredPosts, setAiFilteredPosts] = useState([])
+  const [aiSavedPrompts, setAiSavedPrompts] = useState([])
+  const [aiBullets, setAiBullets] = useState([])
+  const [aiNotes, setAiNotes] = useState('')
+  
+  // Ecommerce Tab State
+  const [ecommercePosts, setEcommercePosts] = useState([])
+  const [ecommerceSelectedPosts, setEcommerceSelectedPosts] = useState(new Set())
+  const [ecommerceSearchTerm, setEcommerceSearchTerm] = useState('')
+  const [ecommerceFilterPrompt, setEcommerceFilterPrompt] = useState('')
+  const [ecommerceFilteredPosts, setEcommerceFilteredPosts] = useState([])
+  const [ecommerceSavedPrompts, setEcommerceSavedPrompts] = useState([])
+  const [ecommerceBullets, setEcommerceBullets] = useState([])
+  const [ecommerceNotes, setEcommerceNotes] = useState('')
+  
+  // Trading Tab State
+  const [tradingPosts, setTradingPosts] = useState([])
+  const [tradingSelectedPosts, setTradingSelectedPosts] = useState(new Set())
+  const [tradingSearchTerm, setTradingSearchTerm] = useState('')
+  const [tradingFilterPrompt, setTradingFilterPrompt] = useState('')
+  const [tradingFilteredPosts, setTradingFilteredPosts] = useState([])
+  const [tradingSavedPrompts, setTradingSavedPrompts] = useState([])
+  const [tradingBullets, setTradingBullets] = useState([])
+  const [tradingNotes, setTradingNotes] = useState('')
+  
+  // Investing Tab State
+  const [investingPosts, setInvestingPosts] = useState([])
+  const [investingSelectedPosts, setInvestingSelectedPosts] = useState(new Set())
+  const [investingSearchTerm, setInvestingSearchTerm] = useState('')
+  const [investingFilterPrompt, setInvestingFilterPrompt] = useState('')
+  const [investingFilteredPosts, setInvestingFilteredPosts] = useState([])
+  const [investingSavedPrompts, setInvestingSavedPrompts] = useState([])
+  const [investingBullets, setInvestingBullets] = useState([])
+  const [investingNotes, setInvestingNotes] = useState('')
+  
+  // App Building Tab State
+  const [appbuildingPosts, setAppbuildingPosts] = useState([])
+  const [appbuildingSelectedPosts, setAppbuildingSelectedPosts] = useState(new Set())
+  const [appbuildingSearchTerm, setAppbuildingSearchTerm] = useState('')
+  const [appbuildingFilterPrompt, setAppbuildingFilterPrompt] = useState('')
+  const [appbuildingFilteredPosts, setAppbuildingFilteredPosts] = useState([])
+  const [appbuildingSavedPrompts, setAppbuildingSavedPrompts] = useState([])
+  const [appbuildingBullets, setAppbuildingBullets] = useState([])
+  const [appbuildingNotes, setAppbuildingNotes] = useState('')
+  
+  // Shared State
   const [loading, setLoading] = useState(false)
   const [agentLoading, setAgentLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [bullets, setBullets] = useState([])
-  const [notes, setNotes] = useState('')
-  const [savedPrompts, setSavedPrompts] = useState([])
   const [newPromptName, setNewPromptName] = useState('')
   const [showAddPrompt, setShowAddPrompt] = useState(false)
+  
+  // Current tab's state (computed)
+  const getTabState = (tab) => {
+    switch(tab) {
+      case 'ai': return {
+        posts: aiPosts, setPosts: setAiPosts,
+        selectedPosts: aiSelectedPosts, setSelectedPosts: setAiSelectedPosts,
+        searchTerm: aiSearchTerm, setSearchTerm: setAiSearchTerm,
+        filterPrompt: aiFilterPrompt, setFilterPrompt: setAiFilterPrompt,
+        filteredPosts: aiFilteredPosts, setFilteredPosts: setAiFilteredPosts,
+        savedPrompts: aiSavedPrompts, setSavedPrompts: setAiSavedPrompts,
+        bullets: aiBullets, setBullets: setAiBullets,
+        notes: aiNotes, setNotes: setAiNotes
+      }
+      case 'ecommerce': return {
+        posts: ecommercePosts, setPosts: setEcommercePosts,
+        selectedPosts: ecommerceSelectedPosts, setSelectedPosts: setEcommerceSelectedPosts,
+        searchTerm: ecommerceSearchTerm, setSearchTerm: setEcommerceSearchTerm,
+        filterPrompt: ecommerceFilterPrompt, setFilterPrompt: setEcommerceFilterPrompt,
+        filteredPosts: ecommerceFilteredPosts, setFilteredPosts: setEcommerceFilteredPosts,
+        savedPrompts: ecommerceSavedPrompts, setSavedPrompts: setEcommerceSavedPrompts,
+        bullets: ecommerceBullets, setBullets: setEcommerceBullets,
+        notes: ecommerceNotes, setNotes: setEcommerceNotes
+      }
+      case 'trading': return {
+        posts: tradingPosts, setPosts: setTradingPosts,
+        selectedPosts: tradingSelectedPosts, setSelectedPosts: setTradingSelectedPosts,
+        searchTerm: tradingSearchTerm, setSearchTerm: setTradingSearchTerm,
+        filterPrompt: tradingFilterPrompt, setFilterPrompt: setTradingFilterPrompt,
+        filteredPosts: tradingFilteredPosts, setFilteredPosts: setTradingFilteredPosts,
+        savedPrompts: tradingSavedPrompts, setSavedPrompts: setTradingSavedPrompts,
+        bullets: tradingBullets, setBullets: setTradingBullets,
+        notes: tradingNotes, setNotes: setTradingNotes
+      }
+      case 'investing': return {
+        posts: investingPosts, setPosts: setInvestingPosts,
+        selectedPosts: investingSelectedPosts, setSelectedPosts: setInvestingSelectedPosts,
+        searchTerm: investingSearchTerm, setSearchTerm: setInvestingSearchTerm,
+        filterPrompt: investingFilterPrompt, setFilterPrompt: setInvestingFilterPrompt,
+        filteredPosts: investingFilteredPosts, setFilteredPosts: setInvestingFilteredPosts,
+        savedPrompts: investingSavedPrompts, setSavedPrompts: setInvestingSavedPrompts,
+        bullets: investingBullets, setBullets: setInvestingBullets,
+        notes: investingNotes, setNotes: setInvestingNotes
+      }
+      case 'appbuilding': return {
+        posts: appbuildingPosts, setPosts: setAppbuildingPosts,
+        selectedPosts: appbuildingSelectedPosts, setSelectedPosts: setAppbuildingSelectedPosts,
+        searchTerm: appbuildingSearchTerm, setSearchTerm: setAppbuildingSearchTerm,
+        filterPrompt: appbuildingFilterPrompt, setFilterPrompt: setAppbuildingFilterPrompt,
+        filteredPosts: appbuildingFilteredPosts, setFilteredPosts: setAppbuildingFilteredPosts,
+        savedPrompts: appbuildingSavedPrompts, setSavedPrompts: setAppbuildingSavedPrompts,
+        bullets: appbuildingBullets, setBullets: setAppbuildingBullets,
+        notes: appbuildingNotes, setNotes: setAppbuildingNotes
+      }
+      default: return getTabState('ai')
+    }
+  }
+  
+  const currentTab = getTabState(activeTab)
+  const posts = currentTab.posts
+  const setPosts = currentTab.setPosts
+  const selectedPosts = currentTab.selectedPosts
+  const setSelectedPosts = currentTab.setSelectedPosts
+  const searchTerm = currentTab.searchTerm
+  const setSearchTerm = currentTab.setSearchTerm
+  const filterPrompt = currentTab.filterPrompt
+  const setFilterPrompt = currentTab.setFilterPrompt
+  const filteredPosts = currentTab.filteredPosts
+  const setFilteredPosts = currentTab.setFilteredPosts
+  const savedPrompts = currentTab.savedPrompts
+  const setSavedPrompts = currentTab.setSavedPrompts
+  const bullets = currentTab.bullets
+  const setBullets = currentTab.setBullets
+  const notes = currentTab.notes
+  const setNotes = currentTab.setNotes
 
   useEffect(() => {
     fetchPosts()
-    // Load saved prompts from localStorage
-    const stored = localStorage.getItem('x-triage-prompts')
+    loadSavedPrompts()
+  }, [activeTab])
+
+  const loadSavedPrompts = () => {
+    const storageKey = `x-triage-prompts-${activeTab}`
+    const stored = localStorage.getItem(storageKey)
+    
     if (stored) {
       try {
         setSavedPrompts(JSON.parse(stored))
@@ -27,47 +152,77 @@ function App() {
         console.error('Failed to load saved prompts:', e)
       }
     } else {
-      // Initialize with default prompts
-      const defaultPrompts = [
-        {
-          id: '1',
-          name: 'AI Business Cases',
-          prompt: 'Find posts about AI use cases for businesses and professionals with concrete examples'
-        },
-        {
-          id: '2',
-          name: 'Cost-Saving Automation',
-          prompt: 'Show me posts about AI automation that can save businesses time and money'
-        },
-        {
-          id: '3',
-          name: 'Future AI Trends',
-          prompt: 'Posts about future AI trends and predictions that professionals should prepare for'
-        },
-        {
-          id: '4',
-          name: 'AI Implementation',
-          prompt: 'Find posts about practical AI implementation strategies and real-world results'
-        },
-        {
-          id: '5',
-          name: 'Industry Disruption',
-          prompt: 'Show industry-specific AI disruptions with measurable impact and ROI'
+      // Initialize with default prompts based on tab
+      const getDefaultPrompts = (tab) => {
+        switch(tab) {
+          case 'ai':
+            return [
+              { id: '1', name: 'AI Business Cases', prompt: 'Find posts about AI use cases for businesses and professionals with concrete examples' },
+              { id: '2', name: 'Cost-Saving Automation', prompt: 'Show me posts about AI automation that can save businesses time and money' },
+              { id: '3', name: 'Future AI Trends', prompt: 'Posts about future AI trends and predictions that professionals should prepare for' },
+              { id: '4', name: 'AI Implementation', prompt: 'Find posts about practical AI implementation strategies and real-world results' },
+              { id: '5', name: 'Industry Disruption', prompt: 'Show industry-specific AI disruptions with measurable impact and ROI' }
+            ]
+          case 'ecommerce':
+            return [
+              { id: '1', name: 'Marketing Strategies', prompt: 'Find posts about effective ecommerce marketing tactics and growth strategies' },
+              { id: '2', name: 'Conversion Optimization', prompt: 'Show posts about increasing conversion rates and reducing cart abandonment' },
+              { id: '3', name: 'Customer Retention', prompt: 'Posts about building customer loyalty and increasing lifetime value' },
+              { id: '4', name: 'Platform Tips', prompt: 'Find practical tips for Shopify, Amazon, or other ecommerce platforms' },
+              { id: '5', name: 'Scaling Business', prompt: 'Show strategies for scaling ecommerce operations and managing growth' }
+            ]
+          case 'trading':
+            return [
+              { id: '1', name: 'Technical Analysis', prompt: 'Find posts about technical analysis patterns and trading indicators that work' },
+              { id: '2', name: 'Risk Management', prompt: 'Show posts about position sizing, stop losses, and risk management strategies' },
+              { id: '3', name: 'Market Psychology', prompt: 'Posts about trading psychology, emotional control, and market sentiment' },
+              { id: '4', name: 'Strategy Backtesting', prompt: 'Find posts about proven trading strategies with backtested results' },
+              { id: '5', name: 'Day Trading Tips', prompt: 'Show practical day trading tips and setups from successful traders' }
+            ]
+          case 'investing':
+            return [
+              { id: '1', name: 'Value Investing', prompt: 'Find posts about value investing principles and undervalued opportunities' },
+              { id: '2', name: 'Portfolio Strategy', prompt: 'Show posts about portfolio diversification and asset allocation strategies' },
+              { id: '3', name: 'Long-term Growth', prompt: 'Posts about long-term investment opportunities and compound growth' },
+              { id: '4', name: 'Market Analysis', prompt: 'Find posts about fundamental analysis and market research insights' },
+              { id: '5', name: 'Dividend Investing', prompt: 'Show posts about dividend investing and passive income strategies' }
+            ]
+          case 'appbuilding':
+            return [
+              { id: '1', name: 'No-Code Tools', prompt: 'Find posts about no-code app building platforms and success stories' },
+              { id: '2', name: 'MVP Development', prompt: 'Show posts about building minimum viable products and rapid prototyping' },
+              { id: '3', name: 'User Acquisition', prompt: 'Posts about app marketing, user acquisition, and growth strategies' },
+              { id: '4', name: 'Monetization', prompt: 'Find posts about app monetization strategies and revenue optimization' },
+              { id: '5', name: 'Tech Stack', prompt: 'Show posts about choosing the right technology stack for app development' }
+            ]
+          default:
+            return getDefaultPrompts('ai')
         }
-      ]
+      }
+      
+      const defaultPrompts = getDefaultPrompts(activeTab)
+      
       setSavedPrompts(defaultPrompts)
-      localStorage.setItem('x-triage-prompts', JSON.stringify(defaultPrompts))
+      localStorage.setItem(storageKey, JSON.stringify(defaultPrompts))
     }
-  }, [])
+  }
 
   const fetchPosts = async () => {
     setLoading(true)
     setError(null)
     try {
-      const response = await fetch('/api/posts')
+      const response = await fetch(`/api/posts?type=${activeTab}`)
       if (!response.ok) throw new Error('Failed to fetch posts')
       const data = await response.json()
-      setPosts(data)
+      
+      // Sort posts by date - newest first
+      const sortedData = data.sort((a, b) => {
+        const dateA = new Date(a.createdAt)
+        const dateB = new Date(b.createdAt)
+        return dateB - dateA // Newest first
+      })
+      
+      setPosts(sortedData)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -121,7 +276,7 @@ function App() {
     
     const updated = [...savedPrompts, newPrompt]
     setSavedPrompts(updated)
-    localStorage.setItem('x-triage-prompts', JSON.stringify(updated))
+    localStorage.setItem(`x-triage-prompts-${activeTab}`, JSON.stringify(updated))
     setNewPromptName('')
     setShowAddPrompt(false)
   }
@@ -133,7 +288,7 @@ function App() {
   const deletePrompt = (promptId) => {
     const updated = savedPrompts.filter(p => p.id !== promptId)
     setSavedPrompts(updated)
-    localStorage.setItem('x-triage-prompts', JSON.stringify(updated))
+    localStorage.setItem(`x-triage-prompts-${activeTab}`, JSON.stringify(updated))
   }
 
   const runFilterAgent = async () => {
@@ -405,6 +560,39 @@ function App() {
           <button onClick={exportMarkdown}>Export MD</button>
           <button onClick={exportJSON}>Export JSON</button>
         </div>
+      </div>
+      
+      <div className="tab-selector">
+        <button 
+          className={`tab-button ${activeTab === 'ai' ? 'active' : ''}`}
+          onClick={() => setActiveTab('ai')}
+        >
+          AI Posts
+        </button>
+        <button 
+          className={`tab-button ${activeTab === 'ecommerce' ? 'active' : ''}`}
+          onClick={() => setActiveTab('ecommerce')}
+        >
+          Ecommerce Tips
+        </button>
+        <button 
+          className={`tab-button ${activeTab === 'trading' ? 'active' : ''}`}
+          onClick={() => setActiveTab('trading')}
+        >
+          Trading Advice
+        </button>
+        <button 
+          className={`tab-button ${activeTab === 'investing' ? 'active' : ''}`}
+          onClick={() => setActiveTab('investing')}
+        >
+          Investing Advice
+        </button>
+        <button 
+          className={`tab-button ${activeTab === 'appbuilding' ? 'active' : ''}`}
+          onClick={() => setActiveTab('appbuilding')}
+        >
+          App Building
+        </button>
       </div>
     </div>
   )
